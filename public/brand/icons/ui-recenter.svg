@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>ui-recenter</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="ui-recenter" d="M5.5 12 C5.5 15.59 8.41 18.5 12 18.5 C15.59 18.5 18.5 15.59 18.5 12 C18.5 8.41 15.59 5.5 12 5.5 C8.41 5.5 5.5 8.41 5.5 12 Z M12 2.5 L12 5.5 M12 18.5 L12 21.5 M2.5 12 L5.5 12 M18.5 12 L21.5 12 M10.4 12 C10.4 12.884 11.116 13.6 12 13.6 C12.884 13.6 13.6 12.884 13.6 12 C13.6 11.116 12.884 10.4 12 10.4 C11.116 10.4 10.4 11.116 10.4 12 Z" fill="none" stroke="#efe6d2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

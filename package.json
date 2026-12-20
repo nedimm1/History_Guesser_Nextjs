@@ -1,0 +1,31 @@
+{
+  "name": "history-guesser",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "oxlint",
+    "preview": "npx serve out",
+    "data:modern": "node --max-old-space-size=8000 scripts/build-ohm.mjs",
+    "data:history": "node scripts/build-cliopatria.mjs",
+    "data:flags": "node scripts/build-flags.mjs"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "next": "^16.5.3",
+    "polylabel": "^2.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "mapshaper": "^0.7.101",
+    "osmtogeojson": "^3.0.0-beta.5",
+    "oxlint": "^1.90.0"
+  }
+}

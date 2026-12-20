@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48" viewBox="0 0 48 48">
+  <title>era-early-modern</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="era-early-modern" d="M6 25 L12 25 L13 29 L42 29 L37.5 37 L10.5 37 Z M21 29 L21 23 M21 9 L21 4 M15 9 L27 9 C28 13 28 19 27 23 L15 23 C16 19 16 13 15 9 Z M35 29 L35 25 M35 13 L35 10 M31 13 L39 13 C40 16 40 22 39 25 L31 25 C32 22 32 16 31 13 Z M21 4 L26.5 5.75 L21 7.5 M40 29 L44 25 M6 41.5 C8 40 10 40 12 41.5 C14 43 16 43 18 41.5 C20 40 22 40 24 41.5 C26 43 28 43 30 41.5 C32 40 34 40 36 41.5 C38 43 40 43 42 41.5" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

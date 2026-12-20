@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>ui-replay</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="ui-replay" d="M4 12 C4 16.418 7.582 20 12 20 C16.418 20 20 16.418 20 12 C20 7.582 16.418 4 12 4 C9.8 4 7.8 4.9 6.3 6.4 L4 8.7 M4 4.7 L4 8.7 L8 8.7" fill="none" stroke="#efe6d2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

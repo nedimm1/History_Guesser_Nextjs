@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>ui-capital</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="ui-capital" d="M3 12 C3 16.971 7.029 21 12 21 C16.971 21 21 16.971 21 12 C21 7.029 16.971 3 12 3 C7.029 3 3 7.029 3 12 Z M12 7.2 L13.323 10.68 L17.041 10.862 L14.14 13.195 L15.115 16.788 L12 14.75 L8.885 16.788 L9.86 13.195 L6.959 10.862 L10.677 10.68 Z" fill="none" stroke="#efe6d2" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

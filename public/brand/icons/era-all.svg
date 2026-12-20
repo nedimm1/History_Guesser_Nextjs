@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48" viewBox="0 0 48 48">
+  <title>era-all</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="era-all" d="M12 7 L36 7 M12 41 L36 41 M15.5 7 C15.5 15 22 19 22 24 C22 29 15.5 33 15.5 41 M32.5 7 C32.5 15 26 19 26 24 C26 29 32.5 33 32.5 41 M20.5 15.5 L27.5 15.5 M24 27 L24 31 M17.5 38.5 C19.5 35.5 22 34 24 34 C26 34 28.5 35.5 30.5 38.5" fill="none" stroke="#c9a45c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
