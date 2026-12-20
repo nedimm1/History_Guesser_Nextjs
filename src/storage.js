@@ -247,8 +247,3 @@ export function finishGame({ period, daily, results }, perfect) {
   remove(daily ? KEYS.dailyGame : KEYS.game)
   return record
 }
-
-// Forgets everything: for testing, to see the game as a new player does.
-export function eraseAll() {
-  for (const key of Object.values(KEYS)) remove(key)
-}

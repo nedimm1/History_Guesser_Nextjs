@@ -282,8 +282,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .credits { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .home-foot .credits { text-align: right; font-size: 12px; line-height: 1.5; }
 .home-foot .text-btn { white-space: nowrap; }
-.erase-btn { margin-right: auto; padding: 5px 12px; border-radius: 999px; border: 1px dashed var(--vermilion); background: rgba(224, 88, 60, 0.12); color: #f0866f; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-.erase-btn:hover { background: rgba(224, 88, 60, 0.28); color: var(--parchment); }
 /* Windows of middling height: with the daily challenge under the main button, the page still fits one screen. */
 @media (max-height: 1000px) and (min-width: 721px) {
   .hero .meta, .hero .eyebrow { display: none; }

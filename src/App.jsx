@@ -14,7 +14,7 @@ import { DAILY_PERIOD, dayKey, dailyRounds, formatDay } from './daily'
 import {
   helpSeen, markHelpSeen, dockFolded, saveDockFolded,
   saveGame, loadGame, openGame, finishGame, loadStats, loadHistory, loadDaily, loadEras, loadAchievements,
-  eraseAll, isFavorite, setFavorite,
+  isFavorite, setFavorite,
 } from './storage'
 
 export default function App() {
@@ -336,21 +336,6 @@ function Home({ onStart, onDaily, onResume, onOpen, onStats, onHelp, onBorders }
 
       <footer className="home-foot">
         <button type="button" className="text-btn accent" onClick={onBorders}>How the borders are drawn <span aria-hidden="true">→</span></button>
-        {/* Dev only: forgets everything kept in this browser, to test the game as a new player. */}
-        {process.env.NODE_ENV === 'development' && (
-          <button
-            type="button"
-            className="erase-btn"
-            title="Testing only: erase everything saved in this browser"
-            onClick={() => {
-              if (!window.confirm('Erase everything saved in this browser (stats, history, streak, achievements, unfinished games)?')) return
-              eraseAll()
-              location.reload()
-            }}
-          >
-            Erase data
-          </button>
-        )}
         <Credits short />
       </footer>
     </div>
