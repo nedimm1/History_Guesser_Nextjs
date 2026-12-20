@@ -532,12 +532,20 @@ function RevealDock({ period, scale, result, round, onNext, folded }) {
           {round + 1 >= ROUNDS ? 'See results' : 'Next round'} <span aria-hidden="true">→</span>
         </button>
       </div>
-      {!folded && <RevealTimeline
-        scale={scale}
-        guess={toUnit(guess)}
-        actual={toUnit(actual)}
-        perfect={perfect}
-      />}
+      {!folded && (
+        <>
+          <RevealTimeline
+            scale={scale}
+            guess={toUnit(guess)}
+            actual={toUnit(actual)}
+            perfect={perfect}
+          />
+          {/* Phones: the button goes under the timeline, at the thumb, as in GuessDock. */}
+          <button className="btn primary next-btn mobile-only" onClick={onNext}>
+            {round + 1 >= ROUNDS ? 'See results' : 'Next round'} <span aria-hidden="true">→</span>
+          </button>
+        </>
+      )}
     </>
   )
 }

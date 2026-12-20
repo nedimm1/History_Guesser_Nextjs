@@ -63,6 +63,13 @@ function clampView({ k, x, y }, [[x0, y0], [x1, y1]], box) {
 }
 
 const NO_INSETS = { top: 0, bottom: 0 }
+// The world in map units (Mercator keeps the map flat and rectangular: parallels are straight).
+const WORLD_PATH = geoPath(geoMercator().fitExtent([[0, 0], [W, H]], corners(WORLD_BBOX)))
+const WORLD_BOUNDS = WORLD_PATH.bounds(corners(WORLD_BBOX))
+const GRATICULE_D = WORLD_PATH(GRATICULE)
+// The coastline's drawing: the same for every map, so drawn once.
+let landD = null
+const landPathOf = (land) => (landD ??= WORLD_PATH(land))
 
 const overlaps = (box, boxes) => boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])
 
@@ -396,8 +403,36 @@ export async function monthSpan(year, month) {
   return from <= monthIndex(year, 1) && to >= monthIndex(year, 12) ? null : { from, to }
 }
 
+// Each territory's drawing and where its name could go: the slowest part of showing a map, so it's
+// worked out once per map (and ahead of time for the next round, see preloadYear), not on every render.
+const geometryCache = new WeakMap()
+function geometryOf(data) {
+  if (!geometryCache.has(data)) {
+    const proj = WORLD_PATH.projection()
+    // The playable area, kept inside the viewport.
+    const frame = [
+      [Math.max(0, WORLD_BOUNDS[0][0]), Math.max(0, WORLD_BOUNDS[0][1])],
+      [Math.min(W, WORLD_BOUNDS[1][0]), Math.min(H, WORLD_BOUNDS[1][1])],
+    ]
+    geometryCache.set(data, {
+      shapes: data.features.map((f) => ({
+        d: WORLD_PATH(f),
+        // The check that the point is really inside f catches shapes that wrap across the date line.
+        anchors: labelPoints(f, proj, frame).filter((a) => { const geo = proj.invert(a.point); return !!geo && geoContains(f, geo) }),
+        outline: outlineOf(f, proj),
+      })),
+      borders: WORLD_PATH(data.borders),
+    })
+  }
+  return geometryCache.get(data)
+}
+
+// When the main thread is free (so it doesn't stutter whatever is being done meanwhile).
+const whenIdle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 200))
+
+// The next round's map: downloaded and worked out while the player is still on this one.
 export function preloadYear(year, month) {
-  loadMap(year, month)
+  loadMap(year, month).then((d) => whenIdle(() => geometryOf(d)), () => {})
   loadLand()
 }
 
@@ -472,14 +507,11 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
     return { w: size.w, h, kMin: Math.max(size.w / W, h / H) }
   }, [size, insets.bottom])
 
-  const path = useMemo(() => {
-    // Mercator keeps the map flat and rectangular: parallels are straight.
-    return geoPath(geoMercator().fitExtent([[0, 0], [W, H]], corners(WORLD_BBOX)))
-  }, [])
+  const path = WORLD_PATH
 
   const onLand = useMemo(() => (land ? landMask(land, path.projection()) : null), [land, path])
-  const landPath = useMemo(() => (land ? path(land) : ''), [path, land])
-  const bounds = useMemo(() => path.bounds(corners(WORLD_BBOX)), [path])
+  const landPath = land ? landPathOf(land) : ''
+  const bounds = WORLD_BOUNDS
   // The view: the one panned and zoomed to, kept on the map as the box changes size; at first, the
   // whole map centred.
   const view = useMemo(() => {
@@ -500,12 +532,7 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
 
   const shapes = useMemo(() => {
     if (!features) return []
-    const proj = path.projection()
-    // The playable area, kept inside the viewport.
-    const frame = [
-      [Math.max(0, bounds[0][0]), Math.max(0, bounds[0][1])],
-      [Math.min(W, bounds[1][0]), Math.min(H, bounds[1][1])],
-    ]
+    const geometry = geometryOf(data).shapes
     // A breakaway region takes its country's colour, a shade darker.
     const parents = data.parents
     const colors = assignColors(features.map((f, i) => ownerOf(features[parents[i] >= 0 ? parents[i] : i].properties)), data.neighbours)
@@ -515,16 +542,13 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
         id: i,
         name,
         label: displayName(name),
-        d: path(f),
         fill: atlasInk(parents[i] >= 0 ? shade(colors[i]) : colors[i]),
         within: parents[i] >= 0 ? (features[parents[i]].properties.Name || '').trim() : null,
         flag: parents[i] >= 0 ? null : flagOf(flags, name, year),
-        // The check that the point is really inside f catches shapes that wrap across the date line.
-        anchors: labelPoints(f, proj, frame).filter((a) => { const geo = proj.invert(a.point); return !!geo && geoContains(f, geo) }),
-        outline: outlineOf(f, proj),
+        ...geometry[i],
       }
     })
-  }, [features, data, path, bounds, flags, year])
+  }, [features, data, flags, year])
 
   // Cities of this year, in map coordinates.
   const cities = useMemo(() => {
@@ -713,6 +737,36 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
     const left = [...pointers.current.values()]
     drag.current = left.length === 1 ? { start: left[0], view } : null
   }
+  // The map itself: rebuilt only when the map or the territory under the pointer changes, not on
+  // every frame of a pan or a pinch (only the transform around it changes then).
+  const layers = useMemo(() => (
+    <>
+      <path d={GRATICULE_D} className="graticule" />
+      <path d={landPath} className="land" />
+      <g clipPath="url(#land-clip)">
+      {/* Bleed: the historical shapes don't hug the real coastline exactly, so each polity
+          gets a wide stroke in its own colour underneath to fill the gaps up to the shore. */}
+      {shapes.map((s) => (
+        <path key={`b${s.id}`} d={s.d} fill={s.fill} stroke={s.fill} className="bleed" />
+      ))}
+      {shapes.map((s) => (
+        <path
+          key={s.id}
+          d={s.d}
+          fill={s.fill}
+          className={`polity ${hover === s.id ? 'hover' : ''}`}
+          onPointerEnter={() => setHover(s.id)}
+          onPointerLeave={() => setHover((h) => (h === s.id ? null : h))}
+        />
+      ))}
+      {shapes.filter((s) => s.within).map((s) => (
+        <path key={`d${s.id}`} d={s.d} className="breakaway" />
+      ))}
+      {data && <path d={geometryOf(data).borders} className="borders" />}
+      </g>
+    </>
+  ), [shapes, hover, landPath, data])
+
   const zoomBy = (f) => setView(zoomAt(view, view.k * f, [box.w / 2, (insets.top + box.h) / 2], bounds, box))
 
   return (
@@ -738,29 +792,7 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
         </defs>
         <rect width={size.w} height={size.h} className="ocean" />
         <g transform={`translate(${view.x},${view.y}) scale(${view.k})`}>
-          <path d={path(GRATICULE)} className="graticule" />
-          <path d={landPath} className="land" />
-          <g clipPath="url(#land-clip)">
-          {/* Bleed: the historical shapes don't hug the real coastline exactly, so each polity
-              gets a wide stroke in its own colour underneath to fill the gaps up to the shore. */}
-          {shapes.map((s) => (
-            <path key={`b${s.id}`} d={s.d} fill={s.fill} stroke={s.fill} className="bleed" />
-          ))}
-          {shapes.map((s) => (
-            <path
-              key={s.id}
-              d={s.d}
-              fill={s.fill}
-              className={`polity ${hover === s.id ? 'hover' : ''}`}
-              onPointerEnter={() => setHover(s.id)}
-              onPointerLeave={() => setHover((h) => (h === s.id ? null : h))}
-            />
-          ))}
-          {shapes.filter((s) => s.within).map((s) => (
-            <path key={`d${s.id}`} d={s.d} className="breakaway" />
-          ))}
-          {data && <path d={path(data.borders)} className="borders" />}
-          </g>
+          {layers}
           <path d={landPath} className="coast" />
           {labels.cities.map((c) => (
             <g key={`c-${c.name}-${c.lon}`} className={`city rank${c.rank}${c.capital ? ' capital' : ''}${c.sea ? ' sea' : ''}`}>
@@ -807,7 +839,7 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
 }
 
 // The world in map units, also for regionRect below.
-const thumbPath = geoPath(geoMercator().fitExtent([[0, 0], [W, H]], corners(WORLD_BBOX)))
+const thumbPath = WORLD_PATH
 
 // A region's rect in map units, for MapView's rect: [west, south, east, north] in degrees.
 export function regionRect(bbox) {
@@ -830,9 +862,10 @@ export function MapThumb({ year, month }) {
     if (!data) return []
     const { features, parents, neighbours } = data
     const colors = assignColors(features.map((f, i) => ownerOf(features[parents[i] >= 0 ? parents[i] : i].properties)), neighbours)
-    return features.map((f, i) => ({ d: thumbPath(f), fill: atlasInk(parents[i] >= 0 ? shade(colors[i]) : colors[i]) }))
+    const geometry = geometryOf(data).shapes // already worked out for the round that was played
+    return features.map((f, i) => ({ d: geometry[i].d, fill: atlasInk(parents[i] >= 0 ? shade(colors[i]) : colors[i]) }))
   }, [data])
-  const landPath = useMemo(() => (land ? thumbPath(land) : ''), [land])
+  const landPath = land ? landPathOf(land) : ''
   return (
     <svg className="map-thumb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect x={-W} y={-H} width={3 * W} height={3 * H} className="ocean" />
@@ -842,7 +875,7 @@ export function MapThumb({ year, month }) {
           <clipPath id="thumb-land-clip"><path d={landPath} /></clipPath>
         </defs>
         {shapes.map((s, i) => <path key={i} d={s.d} fill={s.fill} stroke={s.fill} className="bleed" />)}
-        {data && <path d={thumbPath(data.borders)} className="borders" />}
+        {data && <path d={geometryOf(data).borders} className="borders" />}
       </g>
     </svg>
   )

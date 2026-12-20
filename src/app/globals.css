@@ -135,7 +135,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .backdrop { overflow: hidden; pointer-events: none; }
 .backdrop-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 2.5s ease; }
 .backdrop-layer.on { opacity: 1; }
-.backdrop-layer .map-wrap { position: absolute; inset: 0; animation: drift 24s linear both; }
+.backdrop-layer .map-wrap { position: absolute; inset: 0; animation: drift 24s linear both; will-change: transform; }
 @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateX(-1.5%); } }
 .backdrop .map { cursor: default; }
 .backdrop-caption {
@@ -870,30 +870,39 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   .dock.folded .answer-title { font-size: 28px; }
   .dock.folded .points-block { flex: 1; width: auto; order: 0; }
   .dock.folded .points { font-size: 30px; }
-  .dock.folded .next-btn { width: auto; order: 0; padding: 11px 18px; font-size: 17px; }
+  .dock.folded .dock-row > .next-btn { display: flex; width: auto; order: 0; margin-top: 0; padding: 11px 18px; font-size: 17px; }
   .dock-row { flex-wrap: wrap; gap: 12px; }
   .readout-block { width: 100%; margin: 0; }
-  .readout-line { justify-content: space-between; }
-  .readout { font-size: 46px; text-align: center; flex: 1; min-width: 0; }
-  .dock-row > .guess-btn { display: none; }
-  .mobile-only { display: flex !important; width: 100%; margin-top: 14px; padding: 16px; font-size: 19px; }
+  .readout-line { justify-content: space-between; margin-top: 0; }
+  .readout { font-size: 40px; text-align: center; flex: 1; min-width: 0; }
+  .round-btn { width: 44px; height: 44px; font-size: 22px; }
+  .dock-row > .guess-btn, .dock-row > .next-btn { display: none; }
+  .mobile-only { display: flex !important; width: 100%; margin-top: 12px; padding: 14px; font-size: 18px; }
   .tl { margin-top: 4px; }
+  .tl.guess { margin-top: 8px; }
   .tl-track { margin-top: 40px; }
   .tl-tick span { font-size: 9px; letter-spacing: 0; }
   .tl-tick:nth-of-type(even) span { display: none; }
-  .months { flex-wrap: wrap; gap: 8px; margin-top: 6px; padding-top: 12px; }
-  .month-btns { flex-basis: 100%; grid-template-columns: repeat(6, 1fr); }
-  .month-btns button { padding: 9px 0; font-size: 15px; }
-  .map-controls { right: 10px; transform: translateY(-50%) scale(0.85); }
+  .months { flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 8px; }
+  .month-btns { flex-basis: 100%; grid-template-columns: repeat(6, 1fr); padding: 3px; }
+  /* Tall enough to tap, but no taller: the map needs the room. */
+  .month-btns button { padding: 0; height: 34px; font-size: 14px; }
+  .map-controls { right: 8px; padding: 4px; }
+  .map-controls button { width: 40px; height: 40px; }
+  .map-controls img { width: 20px; height: 20px; }
 
   .desktop-only { display: none; }
-  .reveal-row { flex-direction: column; align-items: stretch; gap: 8px; }
-  .answer-title { font-size: 42px; }
-  .answer-sub { font-size: 16px; }
-  .points-block { width: 100%; padding-top: 6px; order: 3; }
-  .points { font-size: 44px; }
-  .next-btn { order: 4; width: 100%; margin-top: 10px; padding: 16px; font-size: 19px; }
-  .tl.reveal { order: 2; }
+  /* Reveal: the answer with the points beside it, then the timeline, then the button. */
+  .reveal-row { flex-wrap: nowrap; align-items: flex-end; gap: 14px; }
+  .answer-title { font-size: 34px; margin-top: 0; }
+  .answer-sub { font-size: 15px; margin-top: 4px; }
+  .answer-sub .month-note { display: block; white-space: normal; }
+  .answer-sub i:has(+ .month-note) { display: none; }
+  .points-block { width: auto; flex: none; padding-top: 0; text-align: right; }
+  .points { font-size: 34px; }
+  .points .plus { font-size: 28px; }
+  .points-block .bar { width: 96px; margin: 8px 0 4px auto; }
+  .tl.reveal .tl-track { margin-top: 44px; }
 
   .results-grid { gap: 28px; margin-top: 24px; }
   .final-title { font-size: 32px; }
@@ -906,12 +915,24 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   .btn-row .text-btn.big { width: 100%; padding: 8px; }
   .rounds-card { padding: 22px 16px 8px; }
   .rounds-head h2 { font-size: 28px; }
-  .rounds-list li { grid-template-columns: 96px 1fr auto; gap: 10px 12px; padding: 14px 0 8px; }
+  /* Each round: the map at the left; the date and points on one line, what was guessed under them. */
+  .rounds-list li { grid-template-columns: 84px 1fr auto; gap: 4px 12px; padding: 14px 0 8px; }
+  .round-thumb { grid-row: 1 / span 2; align-self: start; }
+  .round-info { display: contents; }
+  .round-date { grid-column: 2; grid-row: 1; align-self: center; }
+  .round-pts { grid-column: 3; grid-row: 1; align-self: center; }
+  .round-pts .bar { margin-top: 6px; }
+  .round-sub { grid-column: 2 / -1; grid-row: 2; margin-top: 0; }
+  .round-sub .month-note { display: block; white-space: normal; }
+  .round-sub i:has(+ .month-note) { display: none; }
+  .round-tl { grid-row: 3; }
+  .home-bg.dim::after { background: rgba(13, 19, 23, 0.86); }
   .round-tl { margin: 2px 4px 0; }
   .round-tl .tl-tick span { display: block; }
   .round-tl .tl-tick.alt span { display: none; }
   .round-tl .tl-tick span { font-size: 9px; }
-  .rounds-list .map-thumb { width: 96px; height: 60px; }
+  .rounds-list .map-thumb { width: 84px; height: 54px; }
+  .round-thumb-hint { left: 4px; bottom: 4px; padding: 2px 6px; font-size: 8px; letter-spacing: 0.08em; }
   .round-date { font-size: 22px; gap: 8px; }
   .round-date .badge { font-size: 8px; padding: 2px 8px; }
   .round-sub { font-size: 13px; }
@@ -936,6 +957,60 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   .help-foot { flex-direction: column; align-items: stretch; margin-top: 30px; padding-top: 26px; }
   .help-foot .btn { width: 100%; font-size: 19px; }
   .modal.about { padding: 34px 22px 26px; }
+}
+
+/* Phones held sideways (any width): little height, so the top bar and the dock shrink to slim strips
+   and the guess button goes back beside the year, leaving the map room between them. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud {
+    top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    gap: 14px; padding: 5px 6px 5px 10px; border-radius: 18px;
+  }
+  .hud .logo img { width: 30px; height: 30px; }
+  .hud .logo span { display: none; }
+  .hud .chip { display: inline-flex; padding: 4px 12px; font-size: 13px; }
+  .hud-round { display: flex; flex-direction: row; align-items: center; margin: 0 auto; gap: 8px; }
+  .hud-round .cap { grid-column: auto; }
+  .hud-score { margin-left: 0; gap: 8px; }
+  .hud-round .num, .hud-score .num { font-size: 20px; }
+  .hud .icon-btn { width: 34px; height: 34px; }
+  .hud .icon-btn img { width: 18px; height: 18px; }
+
+  .dock {
+    left: 50%; right: auto; transform: translateX(-50%); bottom: max(8px, env(safe-area-inset-bottom));
+    width: min(900px, calc(100% - 2 * max(10px, env(safe-area-inset-left)))); padding: 14px 18px 8px;
+    border-radius: 20px; border-bottom: 1px solid var(--glass-border);
+  }
+  .dock.folded { padding-top: 10px; padding-bottom: 10px; }
+  .dock-toggle { top: -12px; width: 56px; height: 24px; margin-left: -28px; background: var(--ink-panel); border: 1px solid var(--glass-border); color: var(--brass); }
+  .dock-row, .dock.folded .dock-row { flex-wrap: nowrap; gap: 16px; }
+  .readout-block, .dock.folded .readout-block { width: auto; flex: none; margin: 0 auto 0 0; }
+  .readout-line { gap: 12px; }
+  .readout, .dock.folded .readout { font-size: 32px; flex: none; min-width: 4.6ch; }
+  .round-btn, .dock.folded .round-btn { width: 36px; height: 36px; font-size: 18px; }
+  .dock-row > .guess-btn, .dock-row > .next-btn, .dock.folded .dock-row > .next-btn { display: flex; margin-top: 0; padding: 10px 22px; font-size: 17px; }
+  .mobile-only { display: none !important; }
+  .tl.guess { margin-top: 4px; }
+  .months { flex-wrap: nowrap; gap: 12px; margin-top: 0; padding-top: 6px; }
+  .month-btns { flex-basis: auto; grid-template-columns: repeat(12, 1fr); padding: 2px; }
+  .month-btns button { padding: 0; height: 28px; font-size: 13px; }
+
+  .reveal-row, .dock.folded .reveal-row { flex-wrap: nowrap; align-items: center; gap: 16px; }
+  .dock.folded .answer-block { flex: 1; }
+  .answer-title, .dock.folded .answer-title { font-size: 26px; margin-top: 0; }
+  .answer-sub { font-size: 14px; margin-top: 2px; }
+  .points-block, .dock.folded .points-block { width: auto; flex: none; padding-top: 0; text-align: right; }
+  .points, .dock.folded .points { font-size: 30px; }
+  .points .plus, .dock.folded .points .plus { font-size: 24px; }
+  .points-block .bar { width: 96px; margin: 6px 0 0 auto; }
+  .tl.reveal { margin-top: 0; }
+  .tl.reveal .tl-track { margin-top: 46px; height: 40px; }
+
+  .map-controls { right: max(8px, env(safe-area-inset-right)); padding: 4px; }
+  .map-controls button { width: 36px; height: 36px; }
+  .map-controls img { width: 18px; height: 18px; }
+  .modal-backdrop { padding: 8px; }
+  .modal { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
 }
 
 /* Explore the map (src/MapViewer.jsx): the game's screen, with a year to pick instead of a guess. */
@@ -987,3 +1062,31 @@ select.field-box option { background: var(--ink-panel); color: var(--parchment);
 .month-note { white-space: nowrap; }
 .month-note.gold { color: var(--gold); }
 .month-note.dim { color: var(--muted); }
+
+/* Explore, on a phone held sideways: year, month and Show map on one line, the six steps under them. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud-play { padding: 7px 18px; font-size: 15px; }
+  .explore-dock { width: min(560px, calc(100% - 20px)); max-width: none; padding: 16px 14px 10px; }
+  .explore-form { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 6px; align-items: stretch; }
+  .steps { display: contents; }
+  .step-btn { grid-row: 2; min-width: 0; height: 38px; padding: 0; font-size: 13px; }
+  .year-field, .month-field { grid-row: 1; grid-column: span 2; min-width: 0; }
+  .month-field { grid-column: 3 / span 2; }
+  .field .cap { display: none; }
+  .field-box { height: 42px; font-size: 22px; }
+  .year-field input { width: 100%; min-width: 0; }
+  select.field-box { min-width: 0; width: 100%; font-size: 18px; }
+  .show-btn { grid-row: 1; grid-column: 5 / span 2; height: 42px; padding: 0 10px; }
+  .explore-hint { display: none; }
+}
+
+/* Touch devices: no blur behind the floating panels. Phones redo that blur for every frame the map
+   moves under a panel, which makes panning and the home page's drifting map stutter; nearly opaque
+   panels look much the same. */
+@media (pointer: coarse) {
+  .glass, .nav-btn, .daily, .streak, .tooltip, .modal-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass { background: rgba(20, 28, 34, 0.95); }
+  .tooltip { background: rgba(20, 28, 34, 0.95); }
+  .nav-btn { background: rgba(13, 19, 23, 0.88); }
+  .modal-backdrop { background: rgba(8, 11, 14, 0.82); }
+}

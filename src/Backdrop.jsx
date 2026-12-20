@@ -45,6 +45,9 @@ export default function Backdrop({ dim, caption }) {
   // A scene drawn and shown long enough: start drawing the next.
   useEffect(() => {
     if (next !== null || !ready[cur]) return
+    // Phones keep the first scene: drawing each next one downloads a century of borders and stalls
+    // the page for a moment, which a tap on Play would wait behind.
+    if (window.matchMedia('(pointer: coarse)').matches) return
     const t = setTimeout(() => setNext((cur + 1) % SCENES.length), HOLD)
     return () => clearTimeout(t)
   }, [cur, next, ready])
