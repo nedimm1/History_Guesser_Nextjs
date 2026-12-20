@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import polylabel from 'polylabel'
 import { geoArea, geoContains, geoMercator, geoPath, geoGraticule10 } from 'd3-geo'
 import { feature, mesh } from 'topojson-client'
@@ -693,8 +693,9 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
   }, [countryLabels, cities, view, zoom, onLand, insets.top, size.w, box.h])
 
   // --- pan & zoom (a mouse wheel, a drag, or two fingers to pinch) ---
+  // From the map's box, which stays put (the svg itself is moved while a finger or the mouse drags it).
   function toSvg(e) {
-    const r = svgRef.current.getBoundingClientRect()
+    const r = wrapRef.current.getBoundingClientRect()
     return [e.clientX - r.left, e.clientY - r.top]
   }
   function onWheel(e) {
@@ -707,11 +708,45 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
     el.addEventListener('wheel', stop, { passive: false })
     return () => el.removeEventListener('wheel', stop)
   }, [])
+  // While the map is dragged or pinched, the picture already drawn is moved and scaled as it is (a
+  // CSS transform the graphics chip applies), instead of drawing every territory again for each
+  // movement of the finger: that redrawing is what makes a phone stutter. The map is drawn afresh
+  // at its new place when the gesture ends (and now and then during a long drag, to fill in the edges).
   const pointers = useRef(new Map())
+  const live = useRef(null) // the view the gesture has reached, not drawn yet
+  const drawn = useRef(null) // the view last drawn
+  const lastDraw = useRef(0)
+  const showLive = useCallback(() => {
+    const el = svgRef.current
+    const v = live.current
+    if (!el) return
+    if (!v) {
+      el.style.transform = ''
+      return
+    }
+    const d = drawn.current
+    const sc = v.k / d.k
+    el.style.transform = `translate(${v.x - d.x * sc}px, ${v.y - d.y * sc}px) scale(${sc})`
+  }, [])
+  // After each drawing, the transform is set again against it (to nothing, once the gesture is over).
+  useLayoutEffect(() => {
+    drawn.current = view
+    showLive()
+  }, [view, showLive])
+  function moveTo(v, pinching) {
+    live.current = v
+    const now = performance.now()
+    if (!pinching && now - lastDraw.current > 400) {
+      lastDraw.current = now
+      setView(v)
+    } else showLive()
+  }
+  const current = () => live.current ?? view
   function onPointerDown(e) {
     pointers.current.set(e.pointerId, toSvg(e))
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = pointers.current.size === 1 ? { start: toSvg(e), view } : { pinch: [...pointers.current.values()], view }
+    lastDraw.current = performance.now()
+    drag.current = pointers.current.size === 1 ? { start: toSvg(e), view: current() } : { pinch: [...pointers.current.values()], view: current() }
   }
   function onPointerMove(e) {
     if (!pointers.current.has(e.pointerId)) return
@@ -725,17 +760,22 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
       const c0 = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2]
       const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
       const z = zoomAt(d.view, k, c0, bounds, box)
-      setView(clampView({ ...z, x: z.x + c[0] - c0[0], y: z.y + c[1] - c0[1] }, bounds, box))
+      moveTo(clampView({ ...z, x: z.x + c[0] - c0[0], y: z.y + c[1] - c0[1] }, bounds, box), true)
     } else if (d.start) {
       const [x, y] = toSvg(e)
-      setView(clampView({ ...d.view, x: d.view.x + x - d.start[0], y: d.view.y + y - d.start[1] }, bounds, box))
+      moveTo(clampView({ ...d.view, x: d.view.x + x - d.start[0], y: d.view.y + y - d.start[1] }, bounds, box), false)
     }
   }
   function endDrag(e) {
     if (e) pointers.current.delete(e.pointerId)
     // Lifting one finger of a pinch carries on as a drag with the other.
     const left = [...pointers.current.values()]
-    drag.current = left.length === 1 ? { start: left[0], view } : null
+    drag.current = left.length === 1 ? { start: left[0], view: current() } : null
+    if (left.length === 0 && live.current) {
+      const v = live.current
+      live.current = null
+      setView(v)
+    }
   }
   // The map itself: rebuilt only when the map or the territory under the pointer changes, not on
   // every frame of a pan or a pinch (only the transform around it changes then).
