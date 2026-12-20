@@ -1,20 +1,23 @@
 // Explore the map: any year's borders, no game. Type the year (or step it with the buttons or ← →),
 // and from 1800 pick the month; the zoom stays as the date changes (the recentre button shows the whole map). Opened with ?explore from the home page (?viewer, its old name,
 // works too); the date is kept in the URL (?explore&year=1815&month=6), so a map can be bookmarked
-// or shared.
+// or shared, and remembered, so Explore the map opens where it was left.
 import { useEffect, useRef, useState } from 'react'
 import MapView from './MapView'
 import { MIN_YEAR, MAX_YEAR, MONTHS_FROM, MONTH_NAMES } from './game'
 import { Logo, PeriodIcon } from './brand'
 import { useInsets } from './useInsets'
+import { loadPrefs, savePrefs } from './storage'
 
 const clamp = (y) => Math.min(MAX_YEAR, Math.max(MIN_YEAR, Math.round(y)))
 const home = () => (location.href = location.pathname)
 
 export default function MapViewer() {
   const params = new URLSearchParams(location.search)
-  const [year, setYear] = useState(() => clamp(Number(params.get('year')) || 1815))
-  const [month, setMonth] = useState(() => Math.min(12, Math.max(1, Number(params.get('month')) || 12)))
+  // Opens on the date in the URL, else on the one last shown (src/storage.js).
+  const [seen] = useState(() => (params.get('year') ? null : loadPrefs().explore))
+  const [year, setYear] = useState(() => clamp(Number(params.get('year')) || seen?.year || 1815))
+  const [month, setMonth] = useState(() => Math.min(12, Math.max(1, Number(params.get('month')) || seen?.month || 12)))
   const [text, setText] = useState(String(year))
   const hud = useRef(null)
   const dock = useRef(null)
@@ -29,6 +32,7 @@ export default function MapViewer() {
 
   useEffect(() => {
     history.replaceState(null, '', `?explore&year=${year}${months ? `&month=${month}` : ''}`)
+    savePrefs({ explore: { year, month } })
   }, [year, month, months])
 
   // ← → step a year, Shift for more (not while typing the year).

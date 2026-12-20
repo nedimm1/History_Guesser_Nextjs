@@ -41,28 +41,38 @@ const ERAS = [
   { from: 1500, to: 1799, weight: 0.11 },
   { from: MIN_YEAR, to: 1499, weight: 0.11 },
 ]
+// The daily challenge (src/daily.js) is the hard game: the years few people can place. Nothing from
+// 1900 on, where the maps are familiar; mostly the middle ages and the early modern centuries.
+export const HARD_ERAS = [
+  { from: MIN_YEAR, to: 999, weight: 0.25 },
+  { from: 1000, to: 1499, weight: 0.32 },
+  { from: 1500, to: 1799, weight: 0.3 },
+  { from: 1800, to: 1899, weight: 0.13 },
+]
 const MIN_GAP = 20 // rounds of an All of History game are at least this many years apart
 
-const randomInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1))
+// random is Math.random, or a seeded stand-in for it (the daily challenge: src/daily.js).
+const randomInt = (lo, hi, random) => lo + Math.floor(random() * (hi - lo + 1))
 
-function randomYear(eras) {
-  let r = Math.random() * eras.reduce((s, e) => s + e.weight, 0)
+function randomYear(eras, random) {
+  let r = random() * eras.reduce((s, e) => s + e.weight, 0)
   for (const e of eras) {
-    if ((r -= e.weight) < 0) return randomInt(e.from, e.to)
+    if ((r -= e.weight) < 0) return randomInt(e.from, e.to, random)
   }
   const last = eras[eras.length - 1]
-  return randomInt(last.from, last.to)
+  return randomInt(last.from, last.to, random)
 }
 
 // Draws n rounds for a game, in the order they'll be played: { year, month }, with month 1–12
 // from MONTHS_FROM on and null before (the data only knows years there). Rounds are spread out:
-// in a period, at least a tenth of its length apart.
-export function pickRounds(periodKey, n = ROUNDS) {
+// in a period, at least a tenth of its length apart. The same random gives the same rounds.
+// eras: across all of history, how likely each stretch of years is.
+export function pickRounds(periodKey, n = ROUNDS, random = Math.random, eras = ERAS) {
   const p = PERIODS[periodKey]
   const [lo, hi] = monthRange(p)
   const draw = periodKey === 'all'
-    ? () => { const year = randomYear(ERAS); return monthIndex(year, year >= MONTHS_FROM ? randomInt(1, 12) : 12) }
-    : () => randomInt(lo, hi)
+    ? () => { const year = randomYear(eras, random); return monthIndex(year, year >= MONTHS_FROM ? randomInt(1, 12, random) : 12) }
+    : () => randomInt(lo, hi, random)
   // The gap, in months: 20 years across all of history; a tenth of a period (at most 20 years).
   const gap = periodKey === 'all' ? MIN_GAP * 12 : Math.min(MIN_GAP * 12, Math.floor((hi - lo + 1) / (n * 2)))
   const picked = []
@@ -143,6 +153,11 @@ export function scoreGuess(guess, actual, p) {
   const bonus = !p.months && actual.span && guess.month ? monthPoints(monthsOutside(guess, actual.span)) : 0
   return { points: yearPoints + bonus, yearPoints, monthPoints: bonus }
 }
+
+// The eras a player's accuracy is tracked by (src/storage.js): each is the period of that key, so
+// the weakest can be practised. A year belongs to one era only (the 1990s: to Modern Times).
+export const ERA_KEYS = ['medieval', 'early', 'c19', 'c20', 'modern']
+export const eraOf = (year) => (year >= PERIODS.modern.from ? 'modern' : ERA_KEYS.find((key) => year <= PERIODS[key].to))
 
 // Non-linear timeline: modern centuries get more slider space than ancient ones.
 const ANCHORS = [
