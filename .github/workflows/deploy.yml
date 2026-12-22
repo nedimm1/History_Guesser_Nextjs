@@ -27,10 +27,7 @@ jobs:
 
       - run: npm ci
 
-      # Project pages are served from /<repo-name>/, so Next needs that base path.
       - run: npm run build
-        env:
-          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
 
       - uses: actions/configure-pages@v5
 
