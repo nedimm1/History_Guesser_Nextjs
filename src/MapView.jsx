@@ -70,6 +70,12 @@ const GRATICULE_D = WORLD_PATH(GRATICULE)
 // The coastline's drawing: the same for every map, so drawn once.
 let landD = null
 const landPathOf = (land) => (landD ??= WORLD_PATH(land))
+// The sea: a box well past the world with the land cut out (drawn with fill-rule evenodd, so lakes
+// stay sea). Territories are drawn unclipped and the sea is painted over them to stop them at the
+// shore. Same picture as clipping them to the land, but clipping hundreds of shapes to the 59,000-
+// point coastline made every repaint about five times slower in Safari (all iPhone browsers).
+const SEA_BOX = `M${-W},${-H}H${2 * W}V${2 * H}H${-W}Z`
+const seaPathOf = (land) => SEA_BOX + (land ? landPathOf(land) : '')
 
 const overlaps = (box, boxes) => boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])
 
@@ -511,6 +517,7 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
 
   const onLand = useMemo(() => (land ? landMask(land, path.projection()) : null), [land, path])
   const landPath = land ? landPathOf(land) : ''
+  const seaPath = seaPathOf(land)
   const bounds = WORLD_BOUNDS
   // The view: the one panned and zoomed to, kept on the map as the box changes size; at first, the
   // whole map centred.
@@ -781,9 +788,8 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
   // every frame of a pan or a pinch (only the transform around it changes then).
   const layers = useMemo(() => (
     <>
-      <path d={GRATICULE_D} className="graticule" />
       <path d={landPath} className="land" />
-      <g clipPath="url(#land-clip)">
+      <g>
       {/* Bleed: the historical shapes don't hug the real coastline exactly, so each polity
           gets a wide stroke in its own colour underneath to fill the gaps up to the shore. */}
       {shapes.map((s) => (
@@ -804,8 +810,11 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
       ))}
       {data && <path d={geometryOf(data).borders} className="borders" />}
       </g>
+      {/* The sea over the territories (see SEA_BOX), and the graticule on the sea only. */}
+      <path d={seaPath} className="ocean" fillRule="evenodd" />
+      <path d={GRATICULE_D} className="graticule" clipPath="url(#sea-clip)" />
     </>
-  ), [shapes, hover, landPath, data])
+  ), [shapes, hover, landPath, seaPath, data])
 
   const zoomBy = (f) => setView(zoomAt(view, view.k * f, [box.w / 2, (insets.top + box.h) / 2], bounds, box))
 
@@ -826,8 +835,8 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
         })}
       >
         <defs>
-          <clipPath id="land-clip">
-            <path d={landPath} />
+          <clipPath id="sea-clip">
+            <path d={seaPath} clipRule="evenodd" />
           </clipPath>
         </defs>
         <rect width={size.w} height={size.h} className="ocean" />
@@ -910,13 +919,9 @@ export function MapThumb({ year, month }) {
     <svg className="map-thumb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect x={-W} y={-H} width={3 * W} height={3 * H} className="ocean" />
       <path d={landPath} className="land" />
-      <g clipPath="url(#thumb-land-clip)">
-        <defs>
-          <clipPath id="thumb-land-clip"><path d={landPath} /></clipPath>
-        </defs>
-        {shapes.map((s, i) => <path key={i} d={s.d} fill={s.fill} stroke={s.fill} className="bleed" />)}
-        {data && <path d={geometryOf(data).borders} className="borders" />}
-      </g>
+      {shapes.map((s, i) => <path key={i} d={s.d} fill={s.fill} stroke={s.fill} className="bleed" />)}
+      {data && <path d={geometryOf(data).borders} className="borders" />}
+      <path d={seaPathOf(land)} className="ocean" fillRule="evenodd" />
     </svg>
   )
 }
