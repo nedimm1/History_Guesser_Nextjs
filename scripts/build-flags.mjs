@@ -22,7 +22,7 @@ import { POWER_FLAGS, NAME_FLAGS, BLOCKED_FILES } from './flag-table.mjs'
 
 const OUT = 'public/flags'
 const CACHE = 'data-src/wikidata-flags.json'
-const HEADERS = { 'User-Agent': 'HistoryGuesserFlagBuild/1.0 (map game data build script)' }
+const HEADERS = { 'User-Agent': 'HistoriaGuesserFlagBuild/1.0 (map game data build script)' }
 const PUBLIC_DOMAIN = /public domain|^PD|CC0/i
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 

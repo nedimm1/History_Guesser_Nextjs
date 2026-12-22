@@ -1,4 +1,4 @@
-# History Guesser
+# HistoriaGuesser
 
 You're shown the world's borders at some moment between AD 1 and 2024, or within a period you pick (the 19th century, World War II, the Cold War, …). Guess when. From 1800 on, rounds whose year saw the borders change have a month bonus: guess the month for extra points. In the two world wars you guess the month itself.
 

@@ -13,9 +13,9 @@ export const Icon = ({ name, className = 'icon' }) => <img className={className}
 export function Logo({ onClick, small }) {
   const El = onClick ? 'button' : 'div'
   return (
-    <El className={`logo${small ? ' small' : ''}`} onClick={onClick} {...(onClick && { type: 'button', 'aria-label': 'History Guesser: back to the menu' })}>
+    <El className={`logo${small ? ' small' : ''}`} onClick={onClick} {...(onClick && { type: 'button', 'aria-label': 'HistoriaGuesser: back to the menu' })}>
       <img src={asset('logo-mark.svg')} alt="" />
-      <span>History Guesser</span>
+      <span>HistoriaGuesser</span>
     </El>
   )
 }

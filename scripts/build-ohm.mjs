@@ -106,7 +106,7 @@ const RULERS = {
 async function overpass(query) {
   const res = await fetch(OVERPASS, {
     method: 'POST',
-    headers: { 'User-Agent': 'history-guesser-data-build/1.0' },
+    headers: { 'User-Agent': 'historia-guesser-data-build/1.0' },
     body: new URLSearchParams({ data: query }),
   })
   if (!res.ok) throw new Error(`Overpass: ${res.status} ${await res.text()}`)

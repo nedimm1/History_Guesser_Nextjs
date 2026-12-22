@@ -2,7 +2,7 @@ import './globals.css'
 import { BASE } from '../base'
 
 export const metadata = {
-  title: 'History Guesser',
+  title: 'HistoriaGuesser',
   description: "Study the world's borders at a hidden moment in history, then name the year.",
   icons: {
     icon: { url: `${BASE}/brand/favicon.svg`, type: 'image/svg+xml' },

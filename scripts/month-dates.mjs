@@ -114,7 +114,7 @@ export async function ohmDates(file, overpassUrl) {
   console.log('Downloading OpenHistoricalMap country dates…')
   const res = await fetch(overpassUrl, {
     method: 'POST',
-    headers: { 'User-Agent': 'history-guesser-data-build/1.0' },
+    headers: { 'User-Agent': 'historia-guesser-data-build/1.0' },
     body: new URLSearchParams({ data: '[out:json][timeout:180];relation["boundary"="administrative"]["admin_level"="2"]["wikidata"];out tags;' }),
   })
   if (!res.ok) throw new Error(`Overpass: ${res.status}`)
