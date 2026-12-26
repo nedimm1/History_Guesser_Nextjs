@@ -26,6 +26,8 @@ export default function RootLayout({ children }) {
         {/* Big Caslon and Avenir Next where the system has them (Apple devices); close open-licence
             stand-ins elsewhere. */}
         <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        {/* Umami analytics */}
+        <script defer src="https://analytics.mmsdevelopment.com/script.js" data-website-id="b17a080c-69cb-4e00-a212-d044d67078fb" />
       </head>
       <body>
         <div id="root">{children}</div>
