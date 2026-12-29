@@ -455,7 +455,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* --- the map (src/MapView.jsx) --- */
 .map-wrap { position: relative; overflow: hidden; background: var(--ocean); }
-.map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; transform-origin: 0 0; will-change: transform; }
+.map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; transform-origin: 0 0; }
+@media (pointer: coarse) { .map { will-change: transform; } } /* touch drags move the drawn picture */
 .map:active { cursor: grabbing; }
 .ocean { fill: var(--ocean); }
 .graticule { fill: none; stroke: var(--graticule); stroke-width: 1px; vector-effect: non-scaling-stroke; }

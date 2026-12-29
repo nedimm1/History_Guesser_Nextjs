@@ -715,10 +715,11 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
     el.addEventListener('wheel', stop, { passive: false })
     return () => el.removeEventListener('wheel', stop)
   }, [])
-  // While the map is dragged or pinched, the picture already drawn is moved and scaled as it is (a
+  // While the map is dragged or pinched by touch, the picture already drawn is moved and scaled as it is (a
   // CSS transform the graphics chip applies), instead of drawing every territory again for each
   // movement of the finger: that redrawing is what makes a phone stutter. The map is drawn afresh
   // at its new place when the gesture ends (and now and then during a long drag, to fill in the edges).
+  // A mouse drag draws every movement in full: a computer keeps up, and the edges never show blank.
   const pointers = useRef(new Map())
   const live = useRef(null) // the view the gesture has reached, not drawn yet
   const drawn = useRef(null) // the view last drawn
@@ -740,7 +741,12 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
     drawn.current = view
     showLive()
   }, [view, showLive])
-  function moveTo(v, pinching) {
+  function moveTo(v, pinching, mouse) {
+    if (mouse) {
+      live.current = null
+      setView(v)
+      return
+    }
     live.current = v
     const now = performance.now()
     if (!pinching && now - lastDraw.current > 400) {
@@ -767,10 +773,10 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
       const c0 = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2]
       const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
       const z = zoomAt(d.view, k, c0, bounds, box)
-      moveTo(clampView({ ...z, x: z.x + c[0] - c0[0], y: z.y + c[1] - c0[1] }, bounds, box), true)
+      moveTo(clampView({ ...z, x: z.x + c[0] - c0[0], y: z.y + c[1] - c0[1] }, bounds, box), true, e.pointerType === 'mouse')
     } else if (d.start) {
       const [x, y] = toSvg(e)
-      moveTo(clampView({ ...d.view, x: d.view.x + x - d.start[0], y: d.view.y + y - d.start[1] }, bounds, box), false)
+      moveTo(clampView({ ...d.view, x: d.view.x + x - d.start[0], y: d.view.y + y - d.start[1] }, bounds, box), false, e.pointerType === 'mouse')
     }
   }
   function endDrag(e) {
