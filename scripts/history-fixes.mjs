@@ -58,11 +58,12 @@ import frontsUsCivilWar from './history-fixes/fronts-us-civil-war.mjs'
 import frontsMediterranean from './history-fixes/fronts-mediterranean.mjs'
 import frontsChina from './history-fixes/fronts-china.mjs'
 import frontsPacific from './history-fixes/fronts-pacific.mjs'
+import independence from './history-fixes/independence.mjs'
 
 export const FIXES = [...era1, ...era2, ...era3, ...era4, ...era5, ...restores, ...bordersEurope, ...bordersAmericas, ...bordersAsiaAfrica]
 // Applied in a second pass, after the border changes are dated to the month, so their dates are exact.
 export const LATE_FIXES = [...civilWars, ...worldWar2, ...dividedGermany, ...wars, ...blankLand,
-  ...frontsSpain, ...frontsRussia, ...frontsUsCivilWar, ...frontsMediterranean, ...frontsChina, ...frontsPacific]
+  ...frontsSpain, ...frontsRussia, ...frontsUsCivilWar, ...frontsMediterranean, ...frontsChina, ...frontsPacific, ...independence]
 
 const P = (f) => f.properties
 

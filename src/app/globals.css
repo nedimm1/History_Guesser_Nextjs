@@ -453,6 +453,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .tl-gap-label { bottom: 22px; }
 
+/* Why it was that date: the clues side by side under the timeline. */
+.why { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.why h3 { margin: 0 0 8px; color: var(--gold); }
+.why ul { display: flex; gap: 24px; margin: 0; padding: 0; list-style: none; }
+.why li { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; color: rgba(239, 230, 210, 0.8); }
+.why li b { display: block; color: var(--parchment); font-weight: 600; }
+.why-note { color: var(--brass); }
+/* A clue whose place can be shown on the map. */
+.why li button {
+  display: block; width: calc(100% + 20px); margin: -6px -10px; padding: 6px 10px; border: 0; border-radius: 10px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: inherit; text-overflow: inherit;
+}
+@media (hover: hover) { .why li button:hover { background: rgba(242, 200, 102, 0.08); } }
+.why li button[aria-pressed='true'] { background: rgba(242, 200, 102, 0.14); }
+.why li button b { text-decoration: underline dotted var(--brass); text-underline-offset: 4px; }
+
 /* --- the map (src/MapView.jsx) --- */
 .map-wrap { position: relative; overflow: hidden; background: var(--ocean); }
 .map { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; transform-origin: 0 0; }
@@ -467,6 +483,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   fill: none; stroke: #0d1317; stroke-opacity: 0.85; stroke-width: 1; stroke-linejoin: round;
   vector-effect: non-scaling-stroke; pointer-events: none;
 }
+.mark-dim { fill: var(--ink-bg); fill-opacity: 0.6; pointer-events: none; }
+.mark { fill: var(--gold); fill-opacity: 0.85; stroke: var(--parchment); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mark-ring { fill: none; stroke: var(--vermilion); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
 .breakaway {
   fill: none; stroke: #0d1317; stroke-opacity: 0.8; stroke-width: 1; stroke-dasharray: 0.5 2.6; stroke-linecap: round;
   vector-effect: non-scaling-stroke; pointer-events: none;
@@ -904,6 +923,22 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   .points .plus { font-size: 28px; }
   .points-block .bar { width: 96px; margin: 8px 0 4px auto; }
   .tl.reveal .tl-track { margin-top: 44px; }
+  /* The clues as cards to swipe through, the next one peeking in: the map needs the room. */
+  .why { margin-top: 6px; padding-top: 10px; }
+  .why h3 { margin-bottom: 6px; }
+  .why ul {
+    gap: 8px; margin: 0 -18px; padding: 0 18px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding: 0 18px; scrollbar-width: none;
+  }
+  .why ul::-webkit-scrollbar { display: none; }
+  .why li {
+    flex: 0 0 86%; padding: 8px 12px; border-radius: 12px; background: rgba(239, 230, 210, 0.06);
+    font-size: 14px; line-height: 1.35; scroll-snap-align: start;
+  }
+  .why li:only-child { flex-basis: 100%; }
+  .why li button { width: calc(100% + 24px); height: calc(100% + 16px); margin: -8px -12px; padding: 8px 12px; border-radius: 12px; }
+  .why li b { display: inline; }
+  .why li b::after { content: ':'; }
 
   .results-grid { gap: 28px; margin-top: 24px; }
   .final-title { font-size: 32px; }
@@ -960,6 +995,14 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   .modal.about { padding: 34px 22px 26px; }
 }
 
+/* Small phones held upright: every line the reveal can spare goes to the map. */
+@media (max-width: 720px) and (max-height: 700px) and (orientation: portrait) {
+  .why { margin-top: 2px; }
+  .why h3 { display: none; }
+  .why li { font-size: 13px; line-height: 1.3; }
+  .why + .mobile-only { margin-top: 10px; padding: 10px; }
+}
+
 /* Phones held sideways (any width): little height, so the top bar and the dock shrink to slim strips
    and the guess button goes back beside the year, leaving the map room between them. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -1006,6 +1049,19 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   .points-block .bar { width: 96px; margin: 6px 0 0 auto; }
   .tl.reveal { margin-top: 0; }
   .tl.reveal .tl-track { margin-top: 46px; height: 40px; }
+  /* Room for one line only: the clues one after the other, to swipe along, without what was behind them. */
+  .why-note { display: none; }
+  .why { margin-top: 8px; padding-top: 6px; }
+  .why h3 { display: none; }
+  .why ul {
+    gap: 8px; margin: 0 -18px; padding: 0 18px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding: 0 18px; scrollbar-width: none;
+  }
+  .why ul::-webkit-scrollbar { display: none; }
+  .why li { flex: none; padding: 5px 12px; border-radius: 10px; background: rgba(239, 230, 210, 0.06); font-size: 13px; white-space: nowrap; scroll-snap-align: start; }
+  .why li button { width: calc(100% + 24px); height: auto; margin: -5px -12px; padding: 5px 12px; }
+  .why li b { display: inline; }
+  .why li b::after { content: ':'; }
 
   .map-controls { right: max(8px, env(safe-area-inset-right)); padding: 4px; }
   .map-controls button { width: 36px; height: 36px; }

@@ -10,7 +10,8 @@
     "preview": "npx serve out",
     "data:modern": "node --max-old-space-size=8000 scripts/build-ohm.mjs",
     "data:history": "node scripts/build-cliopatria.mjs",
-    "data:flags": "node scripts/build-flags.mjs"
+    "data:flags": "node scripts/build-flags.mjs",
+    "data:clues": "node scripts/build-clues.mjs"
   },
   "dependencies": {
     "d3-geo": "^3.1.2",

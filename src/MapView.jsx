@@ -461,7 +461,9 @@ function starPoints(x, y, r) {
 // rect: where to start instead of the whole map ([x0, y0, x1, y1] in map units, covering the screen;
 // regionRect makes one from longitudes and latitudes). still: a picture only, for backgrounds: no
 // panning, zooming, names on hover or buttons. onReady: called once the map is drawn.
-export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${year}-${month}`, rect, still, onReady }) {
+// mark: a place to point out, the rest of the map dimmed: { name, point, zoom }: the territory of that
+// name, point ([lon, lat], optional) a city to ring, zoom whether to move the view there.
+export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${year}-${month}`, rect, still, onReady, mark }) {
   const [data, setData] = useState(null)
   const features = data?.features
   const [size, setSize] = useState({ w: W, h: H })
@@ -790,6 +792,28 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
       setView(v)
     }
   }
+  // The marked place, and the view that shows it: its largest piece (or the city) in the middle of
+  // the free part of the map. Without a mark any more, the whole map again.
+  const markD = useMemo(() => (mark ? shapes.filter((s) => s.name === mark.name).map((s) => s.d).join('') : ''), [mark, shapes])
+  const markAt = mark?.point ? path.projection()(mark.point) : null
+  const zoomed = useRef(false)
+  useEffect(() => {
+    if (!mark?.zoom) {
+      if (zoomed.current) setView(null)
+      zoomed.current = false
+      return
+    }
+    const piece = shapes.filter((s) => s.name === mark.name).flatMap((s) => s.anchors).sort((a, b) => b.area - a.area)[0]
+    if (!markAt && !piece) return
+    const [x0, y0, x1, y1] = markAt ? [...markAt, ...markAt] : piece.bbox
+    const free = box.h - insets.top
+    const k = Math.min(box.kMin * (markAt ? 3 : 5), Math.max(box.kMin, Math.min(box.w / (x1 - x0), free / (y1 - y0)) * 0.6))
+    zoomed.current = true
+    setView({ k, x: box.w / 2 - ((x0 + x1) / 2) * k, y: insets.top + free / 2 - ((y0 + y1) / 2) * k })
+    // Only when the mark changes: after that the player can pan and zoom away.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mark])
+
   // The map itself: rebuilt only when the map or the territory under the pointer changes, not on
   // every frame of a pan or a pinch (only the transform around it changes then).
   const layers = useMemo(() => (
@@ -815,12 +839,18 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
         <path key={`d${s.id}`} d={s.d} className="breakaway" />
       ))}
       {data && <path d={geometryOf(data).borders} className="borders" />}
+      {markD && (
+        <>
+          <rect x={-W} y={-H} width={3 * W} height={3 * H} className="mark-dim" />
+          <path d={markD} className="mark" />
+        </>
+      )}
       </g>
       {/* The sea over the territories (see SEA_BOX), and the graticule on the sea only. */}
       <path d={seaPath} className="ocean" fillRule="evenodd" />
       <path d={GRATICULE_D} className="graticule" clipPath="url(#sea-clip)" />
     </>
-  ), [shapes, hover, landPath, seaPath, data])
+  ), [shapes, hover, landPath, seaPath, data, markD])
 
   const zoomBy = (f) => setView(zoomAt(view, view.k * f, [box.w / 2, (insets.top + box.h) / 2], bounds, box))
 
@@ -874,6 +904,7 @@ export default function MapView({ year, month, insets = NO_INSETS, viewKey = `${
               </text>
             </g>
           ))}
+          {markAt && <circle cx={markAt[0]} cy={markAt[1]} r={11 / view.k} className="mark-ring" />}
         </g>
       </svg>
       {!features && !still && <div className="map-loading">Unrolling the map…</div>}

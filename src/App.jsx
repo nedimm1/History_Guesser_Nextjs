@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import MapView, { MapThumb, preloadYear, monthSpan } from './MapView'
 import { GuessTimeline, RevealTimeline, RoundTimeline } from './Timeline'
 import { asset, PeriodIcon, Icon, Logo } from './brand'
@@ -10,6 +10,7 @@ import {
 } from './game'
 import { ACHIEVEMENTS } from './achievements'
 import { yearOf, monthOf, monthIndex } from './dates'
+import { cluesOf, loadClues } from './clues'
 import { DAILY_PERIOD, dayKey, dailyRounds, formatDay } from './daily'
 import {
   helpSeen, markHelpSeen, dockFolded, saveDockFolded,
@@ -419,12 +420,25 @@ function Game({
     return () => window.removeEventListener('keydown', onKey)
   }, [fold])
 
+  // What the reveal explains the answer from, downloaded while the player is still guessing.
+  useEffect(() => { loadClues().catch(() => {}) }, [])
+
   const last = results[results.length - 1]
   const revealed = phase === 'reveal'
+  // The clue pinned to the map, and the one the mouse is over: until the next round.
+  const [pinned, setPinned] = useState(null)
+  const [pointed, setPointed] = useState(null)
+  useEffect(() => { setPinned(null); setPointed(null) }, [round, phase])
+  const mark = useMemo(() => {
+    if (!revealed) return null
+    // While one is pinned the view stays put, whatever the mouse passes over.
+    if (pinned) return { ...pinned.mark, zoom: true }
+    return pointed ? pointed.mark : null
+  }, [revealed, pinned, pointed])
 
   return (
     <div className="game">
-      <MapView year={actual.year} month={actual.month} insets={insets} />
+      <MapView year={actual.year} month={actual.month} insets={insets} mark={mark} />
 
       <header className="hud glass" ref={hud}>
         <Logo onClick={onMenu} small />
@@ -465,7 +479,7 @@ function Game({
             onUnfold={() => fold(false)}
           />
         ) : (
-          <RevealDock period={period} scale={scale} result={last} round={round} onNext={onNext} folded={folded} />
+          <RevealDock period={period} scale={scale} result={last} round={round} onNext={onNext} folded={folded} why={{ pinned: pinned?.key, onPin: setPinned, onPoint: setPointed }} />
         )}
       </section>
       {modals}
@@ -508,7 +522,44 @@ function GuessDock({ period, scale, actual, guess, setGuess, guessMonth, setGues
   )
 }
 
-function RevealDock({ period, scale, result, round, onNext, folded }) {
+// Why it was that date: what on the map gives it away (src/clues.js). Nothing until that has loaded.
+// Pointing at a clue marks its place on the map; clicking it goes there, clicking again goes back.
+function Why({ result, period, pinned, onPin, onPoint }) {
+  const { actual } = result
+  const [data, setData] = useState(null)
+  useEffect(() => {
+    let live = true
+    loadClues().then((d) => live && setData(d), () => {})
+    return () => { live = false }
+  }, [])
+  const { clues, alike } = useMemo(() => (data ? cluesOf(data, result, !!period.months) : { clues: [] }), [data, result, period])
+  if (!clues.length) return null
+  return (
+    <section className="why">
+      <h3 className="cap">Why {shown(actual, period)}?{alike && result.miss > 0 && <span> <i>·</i> Your guess's map is almost the same</span>}</h3>
+      <ul>
+        {clues.map((c) => (
+          <li key={c.key}>
+            {c.mark ? (
+              <button
+                type="button"
+                aria-pressed={pinned === c.key}
+                title={pinned === c.key ? 'Back to the whole map' : 'Show it on the map'}
+                onClick={() => onPin(pinned === c.key ? null : c)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && onPoint(c)}
+                onPointerLeave={() => onPoint(null)}
+              >
+                <b>{c.title}</b> {c.text}{c.note && <span className="why-note"> {c.note}</span>}
+              </button>
+            ) : <><b>{c.title}</b> {c.text}{c.note && <span className="why-note"> {c.note}</span>}</>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function RevealDock({ period, scale, result, round, onNext, folded, why }) {
   const { actual, guess, points, miss } = result
   const perfect = miss === 0
   const unit = period.months ? 'month' : 'year'
@@ -540,6 +591,7 @@ function RevealDock({ period, scale, result, round, onNext, folded }) {
             actual={toUnit(actual)}
             perfect={perfect}
           />
+          <Why result={result} period={period} {...why} />
           {/* Phones: the button goes under the timeline, at the thumb, as in GuessDock. */}
           <button className="btn primary next-btn mobile-only" onClick={onNext}>
             {round + 1 >= ROUNDS ? 'See results' : 'Next round'} <span aria-hidden="true">→</span>

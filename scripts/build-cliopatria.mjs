@@ -67,7 +67,7 @@ fs.writeFileSync(base, JSON.stringify(territories))
 
 const list = chunks()
 const mine = list.filter(([from]) => from < OHM_FROM)
-const keep = new Set([...list.filter(([from]) => from >= OHM_FROM).map(([from]) => `${from}.json`), 'index.json'])
+const keep = new Set([...list.filter(([from]) => from >= OHM_FROM).map(([from]) => `${from}.json`), 'index.json', 'clues.json'])
 for (const f of fs.readdirSync(OUT_DIR)) if (f.endsWith('.json') && !keep.has(f)) fs.rmSync(`${OUT_DIR}/${f}`)
 for (const [from, to] of mine) {
   await mapshaper.runCommands(
