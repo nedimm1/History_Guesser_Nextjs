@@ -19,6 +19,7 @@ Built with Next.js as a static site: `npm run build` writes it to `out/` (`npm r
 - `src/dates.js`: months: border rows carry `FromMonth`/`ToMonth` beside their years, and a month's map is the borders at the end of that month
 - `src/owners.js`: colours, so colonies and fiefs share their empire's colour and neighbours never look alike
 - `src/clues.js`: the reveal's "Why 1675?": three things that date the map: what rules out the guess, and one that bounds the answer on the other side (a state that came or went, a city that changed hands), preferring well-known ones (`FAMOUS`), worked out from `public/data/clues.json`. Clicking one shows its place on the map (`MapView`'s `mark`)
+- `src/Feedback.jsx`: the home page's "Send feedback" form, which [Formspree](https://formspree.io) passes on by email; the form's id is `NEXT_PUBLIC_FEEDBACK_FORM`, set in `.env.local` and, for the published site, as a repository secret of that name (without it, the published site has no feedback button)
 - `src/clueNotes.js`: a sentence on what was behind the best-known changes ("The Holy League took Buda from the Ottomans in 1686."), shown with the clue about it; add a line to add one
 - `src/chunks.js`: how the border data is split into files, and the years where sources and flags start
 - `src/cities.js`: the cities on the map, with the name each had at the time (Byzantium → Constantinople → Istanbul), when each was a capital (drawn as a star) and how far you must zoom in to see them

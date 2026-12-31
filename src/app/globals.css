@@ -282,6 +282,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .credits { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .home-foot .credits { text-align: right; font-size: 12px; line-height: 1.5; }
 .home-foot .text-btn { white-space: nowrap; }
+.foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.feedback-btn { padding: 7px 16px; border-radius: 999px; font-size: 15px; white-space: nowrap; }
 /* Windows of middling height: with the daily challenge under the main button, the page still fits one screen. */
 @media (max-height: 1000px) and (min-width: 721px) {
   .hero .meta, .hero .eyebrow { display: none; }
@@ -633,6 +635,32 @@ button.rank-card:hover .rank-more { color: var(--gold); }
 .modal.about p + p { margin-top: 14px; }
 .modal.about > p:not(.eyebrow) { color: rgba(239, 230, 210, 0.85); line-height: 1.6; }
 .modal.about .credits { margin-top: 22px; font-size: 13px; }
+/* The feedback form (src/Feedback.jsx). */
+.modal.feedback { width: min(620px, 100%); }
+.modal.feedback .modal-title { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 12px; }
+.feedback-intro { color: rgba(239, 230, 210, 0.85); line-height: 1.5; }
+.feedback-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; border: 0; }
+.feedback-kinds legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.feedback-kinds input { position: absolute; opacity: 0; pointer-events: none; }
+.feedback-kinds label { position: relative; cursor: pointer; }
+.feedback-kinds span { display: block; padding: 8px 14px; border: 1px solid var(--hairline); border-radius: 999px; font-size: 15px; color: var(--muted); }
+.feedback-kinds label:hover span { color: var(--parchment); }
+.feedback-kinds input:checked + span { border-color: var(--brass); background: rgba(242, 200, 102, 0.12); color: var(--gold); }
+.feedback-kinds input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.field { display: block; margin-top: 18px; }
+.field > span { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
+.field > span i { font-style: normal; font-weight: 400; color: var(--muted); }
+/* 16px at least: iPhones zoom the page in on smaller fields. */
+.field textarea, .field input {
+  display: block; width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--hairline); border-radius: var(--r-button);
+  background: var(--ink-bg); color: var(--parchment); font: inherit; font-size: 16px; line-height: 1.45;
+}
+.field textarea { min-height: 96px; resize: vertical; }
+.field ::placeholder { color: var(--muted); opacity: 1; }
+.feedback-trap { position: absolute; left: -9999px; }
+.modal.feedback .btn-row { margin-top: 22px; }
+.modal.feedback .btn:disabled { opacity: 0.6; cursor: default; }
+.feedback-error { flex: 1; min-width: 200px; color: #f07a5f; font-size: 15px; line-height: 1.4; }
 .modal .close { position: absolute; top: 48px; right: 56px; width: 56px; height: 56px; font-size: 30px; font-weight: 300; }
 .modal.about .close { top: 32px; right: 36px; }
 .modal-title { font-size: clamp(32px, 4vw, 56px); line-height: 1.1; margin: 14px 0 34px; padding-right: 64px; }

@@ -4,6 +4,7 @@ import { GuessTimeline, RevealTimeline, RoundTimeline } from './Timeline'
 import { asset, PeriodIcon, Icon, Logo } from './brand'
 import { useInsets } from './useInsets'
 import Backdrop from './Backdrop'
+import FeedbackForm, { HAS_FEEDBACK } from './Feedback'
 import {
   PERIODS, ROUNDS, MAX_POINTS, MONTHS_FROM, MONTH_NAMES, MONTH_POINTS,
   pickRounds, scoreGuess, formatYear, formatDate, missOf, rank, ranks, periodShort, timelineFor, ERA_KEYS,
@@ -30,7 +31,7 @@ export default function App() {
   const [guessMonth, setGuessMonth] = useState(null)
   const [results, setResults] = useState(open?.results ?? [])
   const game = useRef(open?.rounds ?? null) // the rounds of the game being played, to drop late answers from an earlier one
-  const [modal, setModal] = useState(null) // 'help' | 'borders' | 'stats' | null
+  const [modal, setModal] = useState(null) // 'help' | 'borders' | 'stats' | 'feedback' | null
   const [record, setRecord] = useState(null) // how the game just finished compares with the player's record (finishGame)
   const [past, setPast] = useState(null) // an earlier game whose results are being looked at
 
@@ -145,7 +146,7 @@ export default function App() {
   // Enter plays (on the menu: the unfinished game, else All of History), guesses, or moves on; the arrow keys move the guess.
   useEffect(() => {
     function onKey(e) {
-      if (e.target.closest?.('button, a, input, select, summary')) return
+      if (e.target.closest?.('button, a, input, select, textarea, summary')) return
       if (modal) {
         if (e.key === 'Enter' || e.key === 'Escape') closeModal()
         return
@@ -182,6 +183,7 @@ export default function App() {
     <>
       {modal === 'help' && <Help onClose={closeModal} />}
       {modal === 'borders' && <AboutBorders onClose={closeModal} />}
+      {modal === 'feedback' && <Modal onClose={closeModal} label="Send feedback" className="about feedback"><FeedbackForm onClose={closeModal} /></Modal>}
       {modal === 'stats' && (
         <Stats
           onClose={closeModal}
@@ -220,6 +222,7 @@ export default function App() {
           onStats={() => setModal('stats')}
           onHelp={() => setModal('help')}
           onBorders={() => setModal('borders')}
+          onFeedback={() => setModal('feedback')}
         />
         {modals}
       </>
@@ -269,7 +272,7 @@ export default function App() {
 
 // --- Home ---
 
-function Home({ onStart, onDaily, onResume, onOpen, onStats, onHelp, onBorders }) {
+function Home({ onStart, onDaily, onResume, onOpen, onStats, onHelp, onBorders, onFeedback }) {
   const { all, ...rest } = PERIODS
   const [stats] = useState(loadStats) // the player's best in each period, shown on its card
   const [saved] = useState(() => loadGame()) // the unfinished game: the main button continues it
@@ -336,7 +339,10 @@ function Home({ onStart, onDaily, onResume, onOpen, onStats, onHelp, onBorders }
       </section>
 
       <footer className="home-foot">
-        <button type="button" className="text-btn accent" onClick={onBorders}>How the borders are drawn <span aria-hidden="true">→</span></button>
+        <div className="foot-links">
+          {HAS_FEEDBACK && <button type="button" className="btn outline feedback-btn" onClick={onFeedback}>Send feedback</button>}
+          <button type="button" className="text-btn accent" onClick={onBorders}>How the borders are drawn <span aria-hidden="true">→</span></button>
+        </div>
         <Credits short />
       </footer>
     </div>
