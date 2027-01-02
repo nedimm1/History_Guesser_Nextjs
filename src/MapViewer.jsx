@@ -80,7 +80,6 @@ export default function MapViewer() {
           <label className={`field year-field${valid ? '' : ' invalid'}`}>
             <span className="cap">Year</span>
             <span className="field-box">
-              <span className="field-ad">AD</span>
               <input
                 type="number"
                 inputMode="numeric"

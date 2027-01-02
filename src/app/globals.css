@@ -1116,7 +1116,6 @@ button.rank-card:hover .rank-more { color: var(--gold); }
   font-family: var(--font-display); font-size: 28px; font-variant-numeric: oldstyle-nums;
 }
 .field-box:focus-within, select.field-box:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgba(242, 200, 102, 0.18); }
-.field-ad { color: var(--muted); font-size: 22px; }
 .year-field input {
   width: 3.4em; font: inherit; color: inherit; background: none; border: none; padding: 0; outline: none; -moz-appearance: textfield;
 }
